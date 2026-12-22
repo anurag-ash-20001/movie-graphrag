@@ -1,0 +1,24 @@
+x-app: &app
+  build: .
+  env_file: .env
+  environment: {NEO4J_URI: "bolt://neo4j:7687", API_URL: "http://api:8000"}
+  volumes: ["./data:/app/data", "hf:/root/.cache/huggingface"]
+  extra_hosts: ["host.docker.internal:host-gateway"]
+services:
+  neo4j:
+    image: neo4j:5-community
+    environment: {NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD}"}
+    ports: ["127.0.0.1:7474:7474", "127.0.0.1:7687:7687"]
+    volumes: ["neo4j:/data"]
+    healthcheck: {test: ["CMD-SHELL", "cypher-shell -u neo4j -p '${NEO4J_PASSWORD}' 'RETURN 1'"], interval: 10s, retries: 30}
+  api:
+    <<: *app
+    command: uvicorn app.api.main:app --host 0.0.0.0 --port 8000
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: {neo4j: {condition: service_healthy}}
+  ui:
+    <<: *app
+    command: streamlit run app/frontend/streamlit_app.py --server.address 0.0.0.0
+    ports: ["127.0.0.1:8501:8501"]
+    depends_on: [api]
+volumes: {neo4j: {}, hf: {}}

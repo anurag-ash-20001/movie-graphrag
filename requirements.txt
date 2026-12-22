@@ -1,0 +1,16 @@
+pandas>=2.2
+numpy
+scipy
+pyarrow
+neo4j>=5.14
+chromadb
+sentence-transformers
+fastapi
+uvicorn
+pydantic>=2
+requests
+streamlit
+plotly
+pytest
+httpx
+kaggle
